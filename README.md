@@ -49,85 +49,15 @@ A high-performance, pipelined FPGA implementation of a NASDAQ ITCH 5.0 market da
 
 ## Architecture Overview
 
-```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                        FPGA ITCH Parser Pipeline                        │
-├─────────────────────────────────────────────────────────────────────────┤
-│                                                                         │
-│  ┌──────────┐    ┌──────────┐    ┌──────────┐    ┌──────────────────┐   │
-│  │   NIC    │───▶│   ETH    │───▶│  IP/UDP  │───▶│   ITCH Parser    │   │
-│  │  (10G)   │    │  Header  │    │  Filter  │    │      FSM         │   │
-│  └──────────┘    └──────────┘    └──────────┘    └────────┬─────────┘   │
-│       │                                                   │             │
-│       │         Wire-to-Logic: ~400ns @ 100MHz            ▼             │
-│       │                                          ┌──────────────────┐   │
-│       │                                          │  Parsed Message  │   │ 
-│       │                                          │    Outputs       │   │
-│       │                                          │  ┌────────────┐  │   │
-│       │                                          │  │ Add Order  │  │   │
-│       │                                          │  │ Executed   │  │   │
-│       │                                          │  │ Delete     │  │   │
-│       │                                          │  └────────────┘  │   │
-│       ▼                                          └──────────────────┘   │
-│  Statistics: msg_count, add_order_count, error_count                    │
-│                                                                         │
-└─────────────────────────────────────────────────────────────────────────┘
-```
+![FPGA Pipeline Architecture](docs/architecture_diagram.png)
 
 ## ITCH Parser State Machine
 
-```
-                              ┌─────────┐
-                              │  IDLE   │◀────────────────────┐
-                              └────┬────┘                     │
-                                   │ valid                    │
-                                   ▼                          │
-                         ┌─────────────────┐                  │
-                         │  READ_LEN_HI    │                  │
-                         └────────┬────────┘                  │
-                                  │                           │
-                                  ▼                           │
-                         ┌─────────────────┐                  │
-                         │  READ_LEN_LO    │                  │
-                         └────────┬────────┘                  │
-                                  │                           │
-                                  ▼                           │
-                         ┌─────────────────┐                  │
-                         │   READ_TYPE     │                  │
-                         └────────┬────────┘                  │
-                                  │                           │
-            ┌─────────────────────┼─────────────────────┐     │
-            │                     │                     │     │
-            ▼                     ▼                     ▼     │
-   ┌────────────────┐  ┌────────────────┐  ┌────────────────┐ │
-   │  PARSE_ADD     │  │  PARSE_EXEC    │  │  PARSE_DELETE  │ │
-   │   (36 bytes)   │  │   (31 bytes)   │  │   (19 bytes)   │ │
-   └───────┬────────┘  └───────┬────────┘  └───────┬────────┘ │
-           │                   │                   │          │
-           └───────────────────┼───────────────────┘          │
-                               ▼                              │
-                        ┌─────────────┐                       │
-                        │   OUTPUT    │───────────────────────┘
-                        └─────────────┘
-```
+![Parser FSM State Diagram](docs/fsm_diagram.png)
 
 ## Add Order Message Format (ITCH 5.0)
 
-```
-Byte Offset   Field                    Size    Description
-───────────────────────────────────────────────────────────────
-0             Message Type             1       'A' (0x41)
-1-2           Stock Locate             2       Locate code
-3-4           Tracking Number          2       Internal tracking
-5-10          Timestamp                6       Nanoseconds since midnight
-11-18         Order Reference Number   8       Unique order ID
-19            Buy/Sell Indicator       1       'B' or 'S'
-20-23         Shares                   4       Number of shares
-24-31         Stock                    8       Symbol (right-padded)
-32-35         Price                    4       Price (4 implied decimals)
-───────────────────────────────────────────────────────────────
-Total: 36 bytes
-```
+![ITCH Message Format](docs/message_format.png)
 
 ## Project Structure
 
@@ -294,23 +224,16 @@ add_order_reg.price <= {
 
 ### Measured Performance (Verilator Simulation)
 
-```
-Latency Distribution (100 messages @ 100MHz simulation)
-────────────────────────────────────────────────────────
-Metric            │ Cycles    │ Time (ns)
-──────────────────┼───────────┼─────────────────────────
-Min               │ 43        │ 430
-Max               │ 43        │ 430
-Mean              │ 43.0      │ 430
-P50 (Median)      │ 43        │ 430
-P99               │ 43        │ 430
-──────────────────┴───────────┴─────────────────────────
-Jitter: 0 cycles (fully deterministic)
+![Latency Comparison](docs/latency_comparison.png)
 
-Total Messages Parsed: 112
-Add Orders: 110
-Parse Errors: 0
-```
+| Metric | Cycles | Time (ns) |
+|--------|--------|-----------|
+| **Min** | 43 | 430 |
+| **Max** | 43 | 430 |
+| **Mean** | 43.0 | 430 |
+| **P50 (Median)** | 43 | 430 |
+| **P99** | 43 | 430 |
+| **Jitter** | 0 | 0 |
 
 > **Note**: The 43-cycle measured latency (vs 38-cycle theoretical) includes protocol framing overhead (2-byte length prefix) and FSM state transitions.
 
