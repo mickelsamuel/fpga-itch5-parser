@@ -1,0 +1,61 @@
+[*]
+[*] GTKWave Analyzer v3.4.0 - ITCH Parser Waveform View
+[*]
+[dumpfile] "../sim/itch_parser.vcd"
+[dumpfile_mtime] "Mon Jan  1 00:00:00 2024"
+[savefile] "itch_parser.gtkw"
+[timestart] 0
+[size] 1920 1080
+[pos] -1 -1
+*-20.000000 0 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[treeopen] TOP.
+[treeopen] TOP.itch_parser.
+[sst_width] 250
+[signals_width] 200
+[sst_expanded] 1
+[sst_vpaned_height] 400
+
+# Clock and Reset
+@28
+TOP.itch_parser.clk
+TOP.itch_parser.rst_n
+
+# Input Interface
+@22
+TOP.itch_parser.s_axis_tdata[7:0]
+@28
+TOP.itch_parser.s_axis_tvalid
+TOP.itch_parser.s_axis_tready
+
+# State Machine
+@29
+TOP.itch_parser.state[3:0]
+
+# Message Parsing
+@22
+TOP.itch_parser.byte_count[15:0]
+TOP.itch_parser.msg_length[15:0]
+TOP.itch_parser.msg_type[7:0]
+
+# Add Order Output
+@28
+TOP.itch_parser.add_order_valid
+@22
+TOP.itch_parser.add_order_data.stock_locate[15:0]
+TOP.itch_parser.add_order_data.order_ref[63:0]
+TOP.itch_parser.add_order_data.shares[31:0]
+TOP.itch_parser.add_order_data.price[31:0]
+@28
+TOP.itch_parser.add_order_data.is_buy
+
+# Statistics
+@22
+TOP.itch_parser.msg_count[31:0]
+TOP.itch_parser.add_order_count[31:0]
+TOP.itch_parser.error_count[31:0]
+
+@28
+TOP.itch_parser.parsing_active
+
+[pattern_trace] 1
+[pattern_trace] 0

@@ -1,0 +1,38 @@
+# Build artifacts
+obj_dir/
+*.o
+*.a
+
+# Simulation outputs
+sim/*.vcd
+sim/*.fst
+sim/*.lxt
+sim/coverage*
+
+# Verilator generated
+*.cpp.d
+*.d
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Coverage data
+coverage.dat
+*.info
