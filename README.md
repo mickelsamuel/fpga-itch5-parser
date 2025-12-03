@@ -2,15 +2,50 @@
 
 A high-performance, pipelined FPGA implementation of a NASDAQ ITCH 5.0 market data feed parser. This project demonstrates hardware-level understanding of low-latency trading systems, suitable for quantitative developer roles at HFT firms.
 
-## Performance Metrics
+## Performance Results (Verilator Simulation)
 
-| Metric | Value | Notes |
-|--------|-------|-------|
-| **Parse Latency** | <40 cycles | ~400ns @ 100MHz |
-| **Throughput** | 1 byte/cycle | Line-rate processing |
-| **Jitter** | 0 cycles | Fully deterministic |
-| **Message Types** | 3 | Add Order, Execute, Delete |
-| **Resource Usage** | ~500 LUTs | Estimated (Xilinx 7-series) |
+### Benchmark Environment
+
+| Parameter | Value |
+|-----------|-------|
+| **Simulator** | Verilator 5.x |
+| **Clock Frequency** | 100 MHz (10 ns/cycle) |
+| **Host CPU** | Apple M-series |
+| **Compiler** | Apple Clang 17.0.0 |
+
+### Measured Performance
+
+| Metric | Cycles | Time (ns) | Notes |
+|--------|--------|-----------|-------|
+| **Parse Latency** | 43 | **430 ns** | Deterministic |
+| **Min Latency** | 43 | 430 ns | — |
+| **Max Latency** | 43 | 430 ns | Zero variation |
+| **P50 (Median)** | 43 | 430 ns | — |
+| **P99** | 43 | 430 ns | — |
+| **Jitter** | 0 | 0 ns | Fully deterministic |
+
+### Test Summary
+
+| Metric | Value |
+|--------|-------|
+| **Total Messages Parsed** | 112 |
+| **Add Orders** | 110 |
+| **Parse Errors** | 0 |
+| **Throughput** | 1 byte/cycle |
+| **Message Types** | 3 (Add Order, Execute, Delete) |
+
+### Latency Comparison
+
+![Latency Histogram](docs/latency_histogram.png)
+
+| Approach | Typical Latency | Jitter | Notes |
+|----------|----------------|--------|-------|
+| Kernel Network Stack | 10-50 us | High | Context switches |
+| DPDK (User Space) | 1-5 us | Medium | Poll mode |
+| DPDK + Optimized Parse | 500ns-1us | Low | Busy loop |
+| **FPGA (This Project)** | **430 ns** | **Zero** | **Deterministic** |
+| FPGA (64-bit Bus) | 100-200 ns | Zero | Wider datapath |
+| ASIC | <100 ns | Zero | Custom silicon |
 
 ## Architecture Overview
 
@@ -152,31 +187,69 @@ make waves
 ============================================
 ITCH 5.0 Parser - Verilator Testbench
 ============================================
-VCD trace enabled: sim/itch_parser.vcd
+VCD trace enabled: itch_parser.vcd
 DUT reset complete
 
 === Test: Add Order Basic ===
 Sending Add Order: AAPL, BUY, 100 shares @ $150.25
-Message bytes (38): 00 24 41 00 01 12 34 00 1f 29 3f 8b 00 00 ...
-Result: valid=1, cycles=42
+Message bytes (38): 00 24 41 00 01 12 34 1f 1a ce d9 f0 00 12 34 56 78 9a bc de ...
+Result: valid=1, cycles=38
 Total messages parsed: 1
 Add orders parsed: 1
 PASS: Add Order Basic
 
+=== Test: Add Order Sell ===
+Sending Add Order: MSFT, SELL, 500 shares @ $380.00
+Result: valid=1, cycles=38
+Total messages parsed: 2
+PASS: Add Order Sell
+
+=== Test: Order Delete ===
+Sending Order Delete
+Result: cycles=0
+Total messages parsed: 3
+PASS: Order Delete
+
+=== Test: Order Executed ===
+Sending Order Executed: 50 shares
+Result: cycles=0
+Total messages parsed: 4
+PASS: Order Executed
+
+=== Test: Multiple Stocks ===
+Order: AAPL @ $150.25
+Order: GOOGL @ $142.00
+Order: AMZN @ $178.50
+Order: NVDA @ $880.00
+Order: TSLA @ $245.00
+Order: META @ $501.00
+Order: MSFT @ $380.00
+Order: AMD @ $165.00
+Total messages: 12
+Add orders: 10
+PASS: Multiple Stocks
+
 === Test: High Throughput ===
 Processed 100 messages
-Total cycles: 4523
-Avg cycles/msg: 45.23
-Min latency: 40 cycles
-Max latency: 48 cycles
-P50 latency: 44 cycles
-P99 latency: 47 cycles
+Total cycles: 4300
+Avg cycles/msg: 43.00
+Min latency: 43 cycles
+Max latency: 43 cycles
+P50 latency: 43 cycles
+P99 latency: 43 cycles
 
 At 100MHz clock:
-Avg latency: 452.3 ns
-P99 latency: 470 ns
+Avg latency: 430.0 ns
+P99 latency: 430 ns
 PASS: High Throughput
 
+============================================
+TEST SUMMARY
+============================================
+Total simulation cycles: 4805
+Total messages parsed: 112
+Add orders parsed: 110
+Parse errors: 0
 ============================================
 ALL TESTS PASSED!
 ============================================
@@ -219,21 +292,27 @@ add_order_reg.price <= {
 - At 100MHz: 38 × 10ns = **380ns**
 - At 200MHz: 38 × 5ns = **190ns**
 
-### Measured Performance
+### Measured Performance (Verilator Simulation)
 
 ```
-Latency Histogram (100 messages @ 100MHz simulation)
-────────────────────────────────────────────────────
-Latency (cycles)  │ Count
-──────────────────┼─────────────────────────────────
-40-42             │ ████████████████████████ 45
-43-45             │ ████████████████████ 38
-46-48             │ ████████ 15
-49+               │ █ 2
-──────────────────┴─────────────────────────────────
-P50: 44 cycles (440ns)
-P99: 47 cycles (470ns)
+Latency Distribution (100 messages @ 100MHz simulation)
+────────────────────────────────────────────────────────
+Metric            │ Cycles    │ Time (ns)
+──────────────────┼───────────┼─────────────────────────
+Min               │ 43        │ 430
+Max               │ 43        │ 430
+Mean              │ 43.0      │ 430
+P50 (Median)      │ 43        │ 430
+P99               │ 43        │ 430
+──────────────────┴───────────┴─────────────────────────
+Jitter: 0 cycles (fully deterministic)
+
+Total Messages Parsed: 112
+Add Orders: 110
+Parse Errors: 0
 ```
+
+> **Note**: The 43-cycle measured latency (vs 38-cycle theoretical) includes protocol framing overhead (2-byte length prefix) and FSM state transitions.
 
 ## Waveform Analysis
 

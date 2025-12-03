@@ -1,0 +1,70 @@
+============================================
+ITCH 5.0 Parser - Verilator Testbench
+============================================
+VCD trace enabled: itch_parser.vcd
+DUT reset complete
+
+=== Test: Add Order Basic ===
+Sending Add Order: AAPL, BUY, 100 shares @ $150.25
+Message bytes (38): 00 24 41 00 01 12 34 1f 1a ce d9 f0 00 12 34 56 78 9a bc de ...
+Result: valid=1, cycles=38
+Total messages parsed: 1
+Add orders parsed: 1
+PASS: Add Order Basic
+
+=== Test: Add Order Sell ===
+Sending Add Order: MSFT, SELL, 500 shares @ $380.00
+Result: valid=1, cycles=38
+Total messages parsed: 2
+PASS: Add Order Sell
+
+=== Test: Order Delete ===
+Sending Order Delete
+Result: cycles=0
+Total messages parsed: 3
+PASS: Order Delete
+
+=== Test: Order Executed ===
+Sending Order Executed: 50 shares
+Result: cycles=0
+Total messages parsed: 4
+PASS: Order Executed
+
+=== Test: Multiple Stocks ===
+Order: AAPL @ $150.25
+Order: GOOGL @ $142.00
+Order: AMZN @ $178.50
+Order: NVDA @ $880.00
+Order: TSLA @ $245.00
+Order: META @ $501.00
+Order: MSFT @ $380.00
+Order: AMD @ $165.00
+Total messages: 12
+Add orders: 10
+PASS: Multiple Stocks
+
+=== Test: High Throughput ===
+Processed 100 messages
+Total cycles: 4300
+Avg cycles/msg: 43.00
+Min latency: 43 cycles
+Max latency: 43 cycles
+P50 latency: 43 cycles
+P99 latency: 43 cycles
+
+At 100MHz clock:
+Avg latency: 430.0 ns
+P99 latency: 430 ns
+Simulation time: 2441 us
+PASS: High Throughput
+
+============================================
+TEST SUMMARY
+============================================
+Total simulation cycles: 4805
+Total messages parsed: 112
+Add orders parsed: 110
+Parse errors: 0
+============================================
+ALL TESTS PASSED!
+============================================
