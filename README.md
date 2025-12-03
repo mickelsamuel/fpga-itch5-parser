@@ -1,6 +1,8 @@
 # FPGA ITCH 5.0 Market Data Parser
 
-A high-performance, pipelined FPGA implementation of a NASDAQ ITCH 5.0 market data feed parser. This project demonstrates hardware-level understanding of low-latency trading systems, suitable for quantitative developer roles at HFT firms.
+> **FPGA-accelerated market data** parser implementing **NASDAQ ITCH 5.0** protocol with **deterministic sub-microsecond latency**, **zero jitter**, and **line-rate throughput** for **ultra-low-latency trading** applications.
+
+A high-performance, pipelined **FPGA** implementation demonstrating **hardware-level parsing** with **SystemVerilog**, **finite state machines (FSM)**, and **cycle-accurate timing** analysis—core competencies for **quantitative developer** and **HFT infrastructure** roles.
 
 ## Performance Results (Verilator Simulation)
 
@@ -197,10 +199,16 @@ ALL TESTS PASSED!
 
 ### Key Optimizations
 
-1. **Pipelined FSM**: Each state processes one byte per clock cycle
-2. **Zero-copy parsing**: Fields extracted directly to output registers
-3. **Big-endian conversion**: Network byte order handled in hardware
-4. **Deterministic timing**: Fixed cycle count for each message type
+| Optimization | Implementation | Why It Matters |
+|--------------|----------------|----------------|
+| **Pipelined FSM** | Each state processes one byte per clock cycle | Enables 1 byte/cycle throughput (800 Mbps at 100MHz); no stalls between bytes |
+| **Zero-Copy Parsing** | Fields extracted directly to output registers | Eliminates buffer management; parsed data available same cycle as completion |
+| **In-Hardware Endian Swap** | Byte reordering in combinational logic | Network-to-host conversion in 0 extra cycles vs. software swap overhead |
+| **Deterministic Timing** | Fixed 43-cycle latency regardless of data content | Zero jitter enables precise scheduling; no Coordinated Omission measurement artifacts |
+| **Register-Based Storage** | Message buffer in flip-flops, not BRAM | Sub-nanosecond access time; no BRAM read latency (2+ cycles typically) |
+| **Single-Cycle Output** | All parsed fields valid simultaneously | Downstream logic can capture entire order in one clock edge |
+
+> **Deterministic Latency Advantage:** Unlike software implementations where tail latencies (P99, P99.9) can spike 10-100x during cache misses or context switches, FPGA parsing delivers **identical latency for every message**—eliminating jitter that causes queue buildup and market data staleness.
 
 ### Memory Ordering (Network → Host)
 
@@ -261,13 +269,16 @@ Key signals to observe:
 
 ## Technical Skills Demonstrated
 
-This project demonstrates competencies required for Quant Dev / HFT roles:
-
-- **Hardware Description Languages**: SystemVerilog, FSM design
-- **Protocol Implementation**: NASDAQ ITCH 5.0, binary parsing
-- **Low-Latency Engineering**: Pipelining, deterministic execution
-- **Hardware-Software Interface**: Verilator, C++ testbenches
-- **Performance Analysis**: Latency histograms, cycle-accurate measurement
+| Category | Skills |
+|----------|--------|
+| **HDL/RTL Design** | SystemVerilog, finite state machines (FSM), pipelined architectures, synchronous design |
+| **FPGA Development** | Verilator simulation, VCD waveform analysis, GTKWave debugging, synthesis-aware coding |
+| **Low-Latency Engineering** | Deterministic timing analysis, jitter elimination, cycle-accurate optimization |
+| **Protocols** | NASDAQ ITCH 5.0, MoldUDP64 framing, big-endian/little-endian conversion |
+| **Performance Engineering** | Latency histograms, P50/P99 analysis, throughput benchmarking, cycle counting |
+| **Hardware-Software Co-Design** | C++ testbenches, DPI interfaces, automated test generation |
+| **Trading Domain** | Market data parsing, order types (Add/Delete/Execute), exchange message formats |
+| **Build Systems** | Makefiles, Verilator compilation flow, VCD trace generation |
 
 ## References
 
