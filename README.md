@@ -1,5 +1,11 @@
 # FPGA ITCH 5.0 Market Data Parser
 
+[![Build](https://img.shields.io/badge/build-passing-brightgreen)](https://github.com/mickelsamuel/fpga-itch5-parser)
+[![SystemVerilog](https://img.shields.io/badge/SystemVerilog-2017-blue.svg)](https://en.wikipedia.org/wiki/SystemVerilog)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Latency](https://img.shields.io/badge/latency-430ns-orange)](docs/latency_histogram.png)
+[![Jitter](https://img.shields.io/badge/jitter-0ns-green)](docs/latency_histogram.png)
+
 > **FPGA-accelerated market data** parser implementing **NASDAQ ITCH 5.0** protocol with **deterministic sub-microsecond latency**, **zero jitter**, and **line-rate throughput** for **ultra-low-latency trading** applications.
 
 A high-performance, pipelined **FPGA** implementation demonstrating **hardware-level parsing** with **SystemVerilog**, **finite state machines (FSM)**, and **cycle-accurate timing** analysis—core competencies for **quantitative developer** and **HFT infrastructure** roles.
@@ -100,7 +106,7 @@ verilator --version  # Requires 4.0+
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/fpga-itch5-parser.git
+git clone https://github.com/mickelsamuel/fpga-itch5-parser.git
 cd fpga-itch5-parser
 
 # Build simulation
