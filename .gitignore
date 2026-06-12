@@ -36,3 +36,15 @@ temp/
 # Coverage data
 coverage.dat
 *.info
+
+# Vivado generated junk (keep committed reports under vivado/reports/)
+vivado/*.jou
+vivado/*.log
+vivado/.Xil/
+vivado/output/
+*.jou
+.Xil/
+vivado_*.backup.jou
+vivado_*.backup.log
+# Routed checkpoints are large binaries; the text reports are the committed proof
+vivado/output/*.dcp
