@@ -1,0 +1,5 @@
+*.py linguist-vendored
+tb/** linguist-detectable=false
+*.cpp linguist-detectable=false
+*.sv linguist-language=SystemVerilog
+*.svh linguist-language=SystemVerilog
